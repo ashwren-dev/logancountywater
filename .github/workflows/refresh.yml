@@ -1,0 +1,49 @@
+name: Weekly data refresh
+
+# Every Wednesday at 5 a.m. Central (11:00 UTC). The build only runs when the
+# "next update" date posted on the site has arrived, so the schedule people
+# see on the page is the one that happens. When new data is committed,
+# Cloudflare Pages sees the push and republishes the site on its own.
+on:
+  schedule:
+    - cron: '0 11 * * 3'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Refresh now even if the next update date has not arrived'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r tools/requirements.txt
+      - name: Is an update due?
+        id: due
+        run: python3 tools/build_data.py --check-due
+      - name: Download the records
+        if: steps.due.outputs.due == 'true' || inputs.force
+        run: python3 tools/fetch_data.py
+      - name: Build the site data
+        if: steps.due.outputs.due == 'true' || inputs.force
+        run: python3 tools/build_data.py
+      - name: Save the new data
+        if: steps.due.outputs.due == 'true' || inputs.force
+        run: |
+          git config user.name "logancountywater bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add site/data.js
+          git commit -m "Weekly data refresh $(TZ=America/Chicago date +%F)" || echo "No changes"
+          git push

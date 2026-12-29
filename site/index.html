@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logan County Water</title>
+<meta name="claude:search" content="A public drinking water site for Logan County, Oklahoma. People find their water system on a zoomable street and topographic map, by their phone's location, or in a status list, then see its bacteria tests by month, lead and copper results, missed tests and violations, each linked to the state's original record. A Vision impaired viewing switch turns on large type and big buttons. Also called a water quality lookup or tap water report card.">
+<meta name="description" content="Test results, missed tests and lead checks for every public water system in Logan County, Oklahoma, with links to the state's original records.">
+<link rel="canonical" href="https://logancountywater.com/">
+<meta property="og:title" content="How's the water, Logan County?">
+<meta property="og:description" content="Test results, missed tests and lead checks for every public water system in Logan County, Oklahoma.">
+<meta property="og:url" content="https://logancountywater.com/">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 7.2 12 3l7 4.2z' fill='%230f2533'/%3E%3Cpath d='M5 7.2h14v4.3a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 11.5z' fill='%23145fa0'/%3E%3Cpath d='M8 14l-1.5 8M16 14l1.5 8M12 14v8M7.3 18.2h9.4' stroke='%230f2533' stroke-width='1.7' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;700&family=Public+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/leaflet-gesture-handling.min.css">
+<script>try{if(localStorage.getItem('lcw-big')==='1')document.documentElement.classList.add('big')}catch(e){}</script>
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#ffffff,#0d1921);--wash:light-dark(#eff3f5,#14222c);--ink:light-dark(#0f2533,#e6eef2);--mut:light-dark(#4e606c,#a3b5c1);--rule:light-dark(#d4dee4,#2a3c48);
+--hydro:light-dark(#145fa0,#82bdff);--deep:#0f2533;
+--good:light-dark(#1f7246,#68d69a);--goodbg:light-dark(#e4f3ea,#13301f);
+--watch:light-dark(#7d5000,#ffd166);--watchbg:light-dark(#fff3cf,#342809);
+--bad:light-dark(#ad241c,#ff8c83);--badbg:light-dark(#fde4e1,#3d1517);
+--fs:16px;--btn:44px;--r:6px;
+--font:"Public Sans",system-ui,sans-serif;--display:"Barlow Condensed","Arial Narrow",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html.big{--fs:20px;--btn:60px;--font:"Atkinson Hyperlegible",Verdana,sans-serif;--display:"Atkinson Hyperlegible",Verdana,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:var(--fs)/1.55 var(--font);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+a{color:var(--hydro);text-underline-offset:.15em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hydro);outline-offset:2px}
+html.big :focus-visible{outline-width:5px}
+.wrap{max-width:max(1280px,86vw);margin:0 auto;padding:0 24px}
+@media(max-width:560px){.wrap{padding:0 16px}}
+.ico{display:inline-block;width:1.25em;height:1.25em;flex:none;vertical-align:-.22em}
+.ico svg{display:block;width:100%;height:100%}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.nw{white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+html.big .more{display:none!important}
+.linkbtn{background:none;border:0;padding:0;color:var(--hydro);text-decoration:underline;text-underline-offset:.15em;font-weight:600;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* top */
+.hero{border-bottom:1px solid var(--rule)}
+.hero .wrap{padding-top:40px;padding-bottom:44px}
+.banner{position:relative;background:#d9d9d4}
+.pano{display:block;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pano::-webkit-scrollbar{display:none}
+.pano picture,.pano img{display:block}
+.pano img{width:100%;height:auto;aspect-ratio:3000/512}
+@media(max-width:999px) and (orientation:portrait){.pano{height:220px}.pano img{width:auto;height:100%;max-width:none}}
+.banner .bw{position:absolute;inset:0;max-width:max(1280px,86vw);margin:0 auto;padding:14px 24px 10px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;pointer-events:none}
+.banner .bw>*{pointer-events:auto}
+.credit{font-size:12px;line-height:1.4;color:#fff;background:rgba(9,20,28,.62);padding:3px 8px;border-radius:4px;max-width:100%}
+.credit a{color:#fff}
+.swipe{display:none}
+@media(orientation:landscape) and (max-height:500px){.banner .bw{padding:6px 16px 6px}#vis{min-height:34px;font-size:.875em}.credit{font-size:11px}.credit .c1{display:none}}
+@media(max-width:999px) and (orientation:portrait){.swipe{display:inline}}
+@media(max-width:560px){.banner .bw{padding:10px 16px 8px}.credit{font-size:11px}.credit .c1{display:none}}
+#vis{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:4px 5px 4px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--paper);font-weight:600;font-size:.9375em;cursor:pointer}
+#vis:hover{border-color:var(--ink)}
+#vis svg{width:20px;height:20px}
+#vis .sw{width:44px;height:26px;border-radius:13px;background:var(--rule);position:relative;flex:none;transition:background .2s}
+#vis .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s}
+#vis[aria-pressed=true] .sw{background:var(--hydro)}
+#vis[aria-pressed=true] .sw::after{transform:translateX(18px)}
+html.big #vis{min-height:var(--btn);border:2px solid var(--ink);font-size:1em;padding-left:16px;gap:14px}
+html.big #vis .sw{width:56px;height:32px;border-radius:16px}
+html.big #vis .sw::after{width:26px;height:26px}
+html.big #vis[aria-pressed=true] .sw::after{transform:translateX(24px)}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 64px;align-items:start;margin-top:clamp(18px,2.2vw,40px)}
+@media(max-width:880px){.cols{grid-template-columns:minmax(0,1fr)}}
+h1{font:700 clamp(44px,7.4vw,104px)/.9 var(--display);letter-spacing:-.012em;white-space:nowrap}
+h1 .fit{display:inline-block;width:max-content}
+h1.two .fit{display:inline-flex;flex-direction:column}
+html.big h1{line-height:1.05;letter-spacing:0}
+html.nofit h1{white-space:normal}
+.lead{font-size:1.1875em;line-height:1.5;max-width:30em}
+.indep{margin-top:16px;max-width:34em;padding:10px 14px;border-left:4px solid var(--hydro);background:var(--wash);font-size:.9375em}
+.lt{font-weight:700;margin-bottom:6px}
+.ledger{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.ledger li{display:grid;grid-template-columns:24px 2.3ch 1fr;align-items:center;gap:14px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.ledger .ico{width:24px;height:24px}
+.ledger b{font:700 54px/1 var(--display);text-align:right;font-variant-numeric:tabular-nums}
+.ledger .l{font-size:1.1875em;font-weight:600}
+html.big .ledger b{font-size:40px}
+html.big .ledger li{grid-template-columns:30px 2.3ch 1fr}
+html.big .ledger .ico{width:30px;height:30px}
+.support{margin-top:14px}
+.sched{margin-top:10px;color:var(--mut);font-size:.875em}
+@media(max-width:560px){
+  .hero .wrap{padding-top:28px;padding-bottom:32px}
+  .lead{font-size:1.0625em}
+  html:not(.big) .ledger{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  html:not(.big) .ledger li{grid-template-columns:20px minmax(0,1fr);grid-template-areas:"i b" "l l";gap:0 8px;padding:8px 6px 2px 0;border-bottom:0}
+  html:not(.big) .ledger li+li{border-left:1px solid var(--rule);padding-left:10px}
+  html:not(.big) .ledger .ico{grid-area:i;width:20px;height:20px}
+  html:not(.big) .ledger b{grid-area:b;text-align:left;font-size:44px}
+  html:not(.big) .ledger .l{grid-area:l;font-size:.9375em;line-height:1.25}
+}
+
+/* find */
+.find{padding-top:36px}
+.fhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 28px;margin-bottom:18px}
+.sec{font:700 38px/1 var(--display);letter-spacing:-.005em}
+html.big .sec{font-size:32px;line-height:1.1}
+.fhead p.h{margin-top:6px;color:var(--mut);max-width:38em}
+.primary{display:inline-flex;align-items:center;gap:10px;min-height:var(--btn);padding:0 20px;border:0;border-radius:var(--r);background:var(--ink);color:var(--paper);font-weight:700;cursor:pointer}
+.primary:hover{background:var(--hydro)}
+.primary[disabled]{opacity:.6;cursor:progress}
+.primary svg{width:20px;height:20px}
+#locmsg{flex-basis:100%;padding:10px 14px;border-left:4px solid var(--watch);background:var(--watchbg)}
+#locmsg.err{border-color:var(--bad);background:var(--badbg)}
+#locmsg.info{border-color:var(--hydro);background:var(--wash)}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
+html.big .grid{grid-template-columns:minmax(0,1fr)}
+.mapcol{display:flex;flex-direction:column;gap:14px}
+.mapbox{position:relative;height:62svh;min-height:380px;max-height:560px;border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;background:light-dark(#e9eef1,#1a2731)}
+@media(min-width:961px){html:not(.big) .mapcol{position:sticky;top:12px;height:calc(100vh - 24px);max-height:920px}html:not(.big) .mapbox{flex:1;height:auto;min-height:0;max-height:none}}
+html.big .mapbox{height:min(70vh,640px);max-height:none;border-width:2px}
+#map{position:absolute;inset:0;font-family:var(--font);z-index:0;background:transparent}
+.leaflet-container{font:inherit}
+.leaflet-overlay-pane path.a{stroke:#1d2c37;stroke-width:1.5;fill-opacity:.42;cursor:pointer;transition:fill-opacity .12s}
+.leaflet-overlay-pane path.a.green{fill:#2f9a5c;fill-opacity:.3}
+.leaflet-overlay-pane path.a.yellow{fill:url(#pY)}
+.leaflet-overlay-pane path.a.red{fill:url(#pR);fill-opacity:.55}
+.leaflet-overlay-pane path.a.est{stroke-dasharray:7 5}
+.leaflet-overlay-pane path.a:hover,.leaflet-overlay-pane path.a.hl{fill-opacity:.62;stroke-width:3}
+.leaflet-overlay-pane path.a.sel{stroke:#081218;stroke-width:4.5;fill-opacity:.55}
+#map.z13 .leaflet-overlay-pane path.a,#map.z13 .leaflet-overlay-pane path.a.sel{fill-opacity:.16}
+#map.z13 .leaflet-overlay-pane path.a:hover,#map.z13 .leaflet-overlay-pane path.a.hl{fill-opacity:.3}
+.leaflet-overlay-pane path.county{stroke:#081218;stroke-width:2.5;stroke-dasharray:10 6;fill:none;pointer-events:none}
+.leaflet-overlay-pane path.you{fill:#145fa0;fill-opacity:1;stroke:#fff;stroke-width:3}
+.leaflet-tooltip.lbl{background:none;border:0;box-shadow:none;padding:0;font:700 13px/1.2 var(--font);color:#0b1922;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff;white-space:nowrap}
+html.big .leaflet-tooltip.lbl{font-size:17px}
+.leaflet-tooltip.lbl::before{display:none}
+#map:not(.z11) .leaflet-tooltip.lbl.small{display:none}
+.leaflet-tooltip.hov{font:500 14px/1.4 var(--font);border-radius:var(--r);padding:6px 10px;color:#0f2533}
+.leaflet-tooltip.hov b{font-weight:700}
+.leaflet-control-attribution{font-size:11px}
+#mapnote{position:absolute;left:12px;right:12px;top:62px;z-index:1000;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);padding:8px 12px;font-size:.875em;display:none}
+.ctl{position:absolute;z-index:1000;display:flex;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);box-shadow:0 2px 8px rgba(15,37,51,.2);overflow:hidden}
+.ctl button{min-height:40px;min-width:40px;padding:0 12px;border:0;background:none;font-weight:600;font-size:.875em;cursor:pointer}
+.ctl button:hover{background:var(--wash)}
+.ctl button+button{border-left:1px solid var(--rule)}
+.seg{top:10px;right:10px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.zoom{right:10px;bottom:26px;flex-direction:column}
+.zoom button+button{border-left:0;border-top:1px solid var(--rule)}
+.zoom .pm{font-size:22px;font-weight:500;line-height:1}
+html.big .ctl{border:2px solid var(--ink)}
+html.big .ctl button{min-height:var(--btn);min-width:var(--btn);font-size:18px;padding:0 14px}
+html.big .ctl button+button{border-color:var(--ink)}
+html:not(.big) .zoom .bigonly{display:none}
+html.big .zoom .pm{font-size:18px;font-weight:700}
+@media(max-width:420px){.seg .xl{display:none}}
+.legend{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 20px;font-size:.875em;line-height:1.4}
+.legend li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 10px}
+.legend svg{width:28px;height:18px;border:1px solid var(--rule);border-radius:3px;margin-top:2px}
+.legend b{display:block}
+.legend span{color:var(--mut)}
+.legnote{font-size:.8125em;color:var(--mut);line-height:1.45}
+@media(max-width:700px){.legend{grid-template-columns:minmax(0,1fr)}}
+html.big .legend{grid-template-columns:minmax(0,1fr);font-size:1em}
+html.big .legend li{grid-template-columns:40px minmax(0,1fr)}
+html.big .legend svg{width:40px;height:26px}
+html.big .legnote{font-size:.9em}
+
+/* panel: board */
+#panel{scroll-margin-top:12px}
+#panel:focus{outline:none}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.bhead h2{font:700 30px/1 var(--display)}
+html.big .bhead h2{font-size:28px;line-height:1.15}
+.bhead p{color:var(--mut);font-size:.875em}
+.colh,.row{display:grid;grid-template-columns:22px minmax(0,1fr) calc(var(--fs) * 8.4) calc(var(--fs) * 5);grid-template-areas:"i n t o";gap:4px 14px;align-items:center}
+.colh{font-size:.8125em;color:var(--mut);padding:8px 6px 6px;border-bottom:1px solid var(--rule);white-space:nowrap}
+.colh span:nth-child(3),.colh span:nth-child(4){text-align:right}
+.board{list-style:none;margin:0;padding:0}
+.row{width:100%;min-height:calc(var(--btn) + 14px);padding:10px 6px;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;cursor:pointer}
+.row:hover,.row.hl{background:var(--wash)}
+.row[aria-current=true]{background:var(--wash);box-shadow:inset 4px 0 0 var(--ink)}
+.row .ico{grid-area:i;width:22px;height:22px}
+.row .nm{grid-area:n}
+.row .nm b{display:block;font-weight:700;line-height:1.3}
+.row .sub{display:block;color:var(--mut);font-size:.875em}
+.row .ct{grid-area:t;text-align:right;font-size:.9375em;font-variant-numeric:tabular-nums}
+.row .ct.late{color:var(--bad);font-weight:700}
+.row .co{grid-area:o;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.row .co.zero{color:var(--mut);font-weight:400}
+.sl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bnote{font-size:.8125em;color:var(--mut);margin-top:10px}
+@media(max-width:520px){
+  .colh{display:none}
+  .row{grid-template-columns:22px minmax(0,1fr) auto;grid-template-areas:"i n o" ". t o";row-gap:2px}
+  .row .ct{text-align:left;font-size:.875em}
+  .row .ct:not(.late){color:var(--mut)}
+  .sl{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal}
+  .row .co{font-size:.875em}
+  .row .co.zero{display:none}
+}
+html.big .colh{display:none}
+html.big .row{grid-template-columns:30px minmax(0,1fr);grid-template-areas:"i n" ". t" ". o";padding:14px 6px;border-bottom-width:2px}
+html.big .row .ico{width:30px;height:30px}
+html.big .row .ct,html.big .row .co{text-align:left;font-size:.9em}
+html.big .row .co.zero{display:none}
+html.big .sl{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal}
+
+/* panel: one system */
+.back{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0;border:0;background:none;color:var(--hydro);font-weight:700;cursor:pointer}
+.back svg{width:18px;height:18px}
+html.big .back{min-height:var(--btn)}
+.sysname{font:700 44px/.95 var(--display);letter-spacing:-.005em;margin-top:4px}
+html.big .sysname{font-size:34px;line-height:1.1}
+.meta{margin-top:10px;color:var(--mut)}
+.onmap{margin-left:4px}
+@media(min-width:961px){html:not(.big) .onmap{display:none}}
+.younote{margin-top:12px;padding:8px 12px;background:var(--wash);border-left:4px solid var(--hydro);font-size:.9375em}
+.verdict{margin-top:18px;padding:14px 16px;border-left:5px solid}
+.verdict.green{border-color:#23854f;background:var(--goodbg)}
+.verdict.yellow{border-color:#e2a400;background:var(--watchbg)}
+.verdict.red{border-color:#c62a20;background:var(--badbg)}
+.vt{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1875em}
+.vt .ico{width:24px;height:24px}
+.verdict p+p{margin-top:6px}
+.verdict .do{margin-top:12px}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:18px 0 0;font-size:.9375em}
+.facts dt{color:var(--mut)}
+.facts dd{margin:0;font-weight:600}
+html.big .facts{grid-template-columns:minmax(0,1fr);gap:0}
+html.big .facts dd{margin-bottom:10px}
+.det h3{font-size:1.0625em;font-weight:800;margin-top:26px;padding-top:14px;border-top:1px solid var(--rule)}
+.cap{margin-top:6px}
+.src{margin-top:8px;font-size:.9375em}
+.src a+a{margin-left:16px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:84px;margin-top:14px;border-bottom:1px solid var(--mut)}
+.bars div{flex:1;height:var(--h);min-height:2px;background:var(--hydro);position:relative}
+.bars div.zero{background:var(--rule)}
+.bars div i{position:absolute;left:0;right:0;top:0;height:var(--p);background:var(--bad)}
+.axis{display:flex;gap:2px;font-size:11px;color:var(--mut);margin-top:3px}
+.axis span{flex:1;white-space:nowrap;overflow:visible}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8125em;color:var(--mut);margin-top:6px}
+.key i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.lc{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:12px}
+.meter{height:8px;border-radius:4px;background:var(--wash);box-shadow:inset 0 0 0 1px var(--rule);position:relative;overflow:hidden;margin-top:6px}
+html.big .meter{height:14px;border-radius:7px}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--good)}
+.meter.hi i{background:var(--bad)}
+.foot{font-size:.875em;color:var(--mut);margin-top:8px}
+.iss{list-style:none;margin:4px 0 0;padding:0}
+.iss li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.iss li:last-child{border-bottom:0}
+.iss .ico{width:20px;height:20px;margin-top:2px}
+.iss .sub{font-size:.875em;color:var(--mut);margin-top:2px}
+.iss .sub a{margin-left:10px;font-weight:600}
+html.big .iss li{grid-template-columns:28px minmax(0,1fr);border-bottom-width:2px}
+html.big .iss .ico{width:28px;height:28px}
+html.big .iss .sub a{display:block;width:fit-content;margin:6px 0 0;min-height:32px}
+details.x{margin-top:10px}
+details.x summary{cursor:pointer;font-weight:700;min-height:var(--btn);display:flex;align-items:center;gap:10px;color:var(--hydro)}
+details.x summary::before{content:"";width:.45em;height:.45em;border-right:2px solid;border-bottom:2px solid;transform:rotate(-45deg);transition:transform .15s}
+details.x[open] summary::before{transform:rotate(45deg)}
+.none{margin-top:8px;color:var(--mut)}
+.recs{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}
+html.big .recs{flex-direction:column;gap:12px}
+.rep{margin-top:22px;padding-top:14px;border-top:1px solid var(--rule)}
+html.big .rep .linkbtn{min-height:var(--btn)}
+.nomap{margin-top:12px;font-size:.9375em;color:var(--mut)}
+
+/* log */
+.log{padding-top:64px}
+.log .h{color:var(--mut);margin-top:6px;max-width:40em}
+.mon{font:700 22px/1 var(--display);margin-top:28px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+html.big .mon{font-size:24px}
+.evs{list-style:none;margin:0;padding:0}
+.ev{position:relative;display:grid;grid-template-columns:4.2em minmax(10em,15em) minmax(0,1fr) auto;grid-template-areas:"d n t e";gap:2px 18px;align-items:baseline;padding:11px 0 11px 14px;border-bottom:1px solid var(--rule)}
+.ev::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:2px;background:#e2a400}
+.ev.good::before{background:#2f9a5c}.ev.bad::before{background:#c62a20}
+.ev .d{grid-area:d;color:var(--mut);font-variant-numeric:tabular-nums;font-size:.9375em}
+.ev.same .d{visibility:hidden}
+.ev .n{grid-area:n;justify-self:start;background:none;border:0;padding:0;text-align:left;font-weight:700;color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.2em}
+.ev .n:hover{text-decoration-color:currentColor}
+.ev .tx{grid-area:t}
+.ev .e{grid-area:e;display:flex;gap:14px;white-space:nowrap;font-size:.875em}
+.nt.open{color:var(--watch);font-weight:700}
+.nt.done{color:var(--good)}
+.ev a{font-weight:600}
+.ev .e .dd{display:none}
+#more{margin-top:18px;min-height:var(--btn);padding:0 18px;border:1px solid var(--ink);border-radius:var(--r);background:none;font-weight:700;cursor:pointer}
+#more:hover{background:var(--wash)}
+@media(max-width:760px){
+  .ev{grid-template-columns:minmax(0,1fr);grid-template-areas:"n" "t" "e";padding-left:14px}
+  .ev .d{display:none}
+  .ev .e{white-space:normal;flex-wrap:wrap;margin-top:2px}
+  .ev .e .dd{display:inline;color:var(--mut)}
+}
+html.big .ev{grid-template-columns:minmax(0,1fr);grid-template-areas:"n" "t" "e";border-bottom-width:2px;padding:16px 0 16px 16px}
+html.big .ev .d{display:none}
+html.big .ev .e{white-space:normal;flex-wrap:wrap}
+html.big .ev .e .dd{display:inline;color:var(--mut)}
+html.big .ev .n{min-height:40px}
+
+/* report */
+.report{margin-top:72px;background:var(--wash);border-top:1px solid var(--rule);scroll-margin-top:0}
+.report .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px 64px;padding-top:48px;padding-bottom:56px}
+@media(max-width:860px){.report .wrap{grid-template-columns:minmax(0,1fr)}}
+html.big .report .wrap{grid-template-columns:minmax(0,1fr)}
+.report .intro p{margin-top:10px;max-width:30em}
+.report .intro p.small{color:var(--mut);font-size:.875em}
+.report form{display:grid;gap:16px}
+.report label{display:grid;gap:6px;font-weight:700}
+.report label span{font-weight:400;color:var(--mut);font-size:.875em}
+.report label span.ml{font:inherit;color:inherit}
+.report input,.report select,.report textarea{font:inherit;font-weight:400;font-size:max(16px,1em);color:var(--ink);background:var(--paper);border:1px solid light-dark(#a9bac5,#3d5261);border-radius:var(--r);padding:10px 12px;min-height:var(--btn);width:100%}
+html.big .report input,html.big .report select,html.big .report textarea{border-width:2px}
+.report textarea{min-height:140px;resize:vertical}
+.report input:focus,.report select:focus,.report textarea:focus{border-color:var(--hydro);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--hydro) 28%,transparent)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:620px){.two{grid-template-columns:minmax(0,1fr)}}
+html.big .two{grid-template-columns:minmax(0,1fr)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.send{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#formmsg{font-weight:700}
+#formmsg.ok{color:var(--good)}#formmsg.err{color:var(--bad)}
+
+/* footer */
+footer{background:var(--deep);color:#dbe6ec}
+footer .wrap{padding-top:40px;padding-bottom:32px}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;max-width:1600px;margin:0 auto;height:clamp(150px,22vw,330px)}
+.strip figure{position:relative;margin:0;overflow:hidden}
+.strip picture,.strip img{display:block;width:100%;height:100%}
+.strip img{object-fit:cover}
+.strip figure:nth-child(2) img{object-position:50% 30%}
+.strip figcaption{position:absolute;left:8px;bottom:8px;font-size:12px;line-height:1.35;color:#fff;background:rgba(9,20,28,.6);padding:2px 8px;border-radius:4px;max-width:calc(100% - 16px)}
+@media(max-width:560px){.strip figcaption{font-size:11px;left:4px;bottom:4px;padding:1px 5px;max-width:calc(100% - 8px)}}
+footer p{max-width:62em}
+footer .disc{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,.18)}
+footer p+p{margin-top:12px}
+footer .fine{font-size:.8125em;color:#a9bcc8}
+footer a{color:#a9d4ff}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="pY" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#ffe27a" fill-opacity=".55"/><rect width="5" height="14" fill="#d99a00"/></pattern>
+<pattern id="pR" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#f3a39c" fill-opacity=".6"/><path d="M0 0L12 12M12 0L0 12" stroke="#b3261e" stroke-width="2.2"/></pattern>
+</defs></svg>
+
+<header class="hero">
+<div class="banner">
+<div class="pano" id="pano" tabindex="0" aria-label="Panoramic photo of Guthrie. Scroll sideways to see all of it.">
+<picture>
+<source type="image/webp" srcset="img/guthrie-1910-1600.webp 1600w, img/guthrie-1910-3000.webp 3000w" sizes="(max-width: 999px) and (orientation: portrait) 1290px, 100vw">
+<img src="img/guthrie-1910-1600.jpg" srcset="img/guthrie-1910-1600.jpg 1600w, img/guthrie-1910-3000.jpg 3000w" sizes="(max-width: 999px) and (orientation: portrait) 1290px, 100vw" width="3000" height="512" fetchpriority="high" alt="A panoramic photo of downtown Guthrie around 1910: brick storefronts, theater and soda signs, and a main street stretching to the horizon">
+</picture>
+</div>
+<div class="bw">
+<button id="vis" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>Vision impaired viewing<span class="sw" aria-hidden="true"></span></button>
+<p class="credit">Guthrie, about 1910. <span class="c1">Haines Photo Co., </span><a href="https://www.loc.gov/item/2007662688/" rel="noopener">Library of Congress</a><span class="swipe">. Swipe to see more.</span></p>
+</div>
+</div>
+<div class="wrap">
+<h1 id="h1"><span class="fit"><span>How's the water,</span> <span>Logan County?</span></span></h1>
+<div class="cols">
+<div>
+<p class="lead">Everyone in Logan County has a right to know what's in their tap water. Each week I gather the state's records on every public water system in the county, explain them in plain English and link to every original, so you can check your water in a minute and know who to call if something's wrong.</p>
+<p class="indep"><strong>This is not a government website.</strong> I'm a Logan County resident, and I run this site on my own because I care about my fellow residents. It isn't connected to Oklahoma DEQ, the State of Oklahoma, EPA or any water system.</p>
+</div>
+<div>
+<p class="lt" id="lt"></p>
+<ul class="ledger" id="ledger"></ul>
+<p class="support" id="support"></p>
+<p class="sched" id="upd"></p>
+</div>
+</div>
+</div>
+</header>
+
+<main>
+<section class="find wrap" id="find" aria-labelledby="s1">
+<div class="fhead">
+<div>
+<h2 class="sec" id="s1">Find your water</h2>
+<p class="h">Tap your area on the map or pick it from the list. Your water system's name is also on your bill.</p>
+</div>
+<button class="primary" id="locate" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" stroke="currentColor" stroke-width="2"/></svg>Use my location</button>
+<p id="locmsg" role="status" hidden></p>
+</div>
+<div class="grid">
+<div class="mapcol">
+<div class="mapbox">
+<div id="map" role="region" aria-label="Map of water system areas in Logan County"></div>
+<p id="mapnote">The background map didn't load. The water system areas still work.</p>
+<div class="ctl seg" role="group" aria-label="Map background">
+<button type="button" data-base="topo" aria-pressed="true">Topo<span class="xl">graphic</span></button><button type="button" data-base="streets" aria-pressed="false">Streets</button><button type="button" data-base="sat" aria-pressed="false">Satellite</button>
+</div>
+<div class="ctl zoom">
+<button type="button" id="zin" title="Zoom in"><span class="pm" aria-hidden="true">+</span><span class="bigonly"> Zoom in</span><span class="vh">Zoom in</span></button>
+<button type="button" id="zout" title="Zoom out"><span class="pm" aria-hidden="true">−</span><span class="bigonly"> Zoom out</span><span class="vh">Zoom out</span></button>
+<button type="button" id="zall">Whole county</button>
+</div>
+</div>
+<ul class="legend" aria-label="Map key">
+<li><svg viewBox="0 0 34 24" aria-hidden="true"><rect width="34" height="24" fill="#2f9a5c" fill-opacity=".45"/></svg><div><b>Looks good</b><span>Testing is current and nothing is over a limit.</span></div></li>
+<li><svg viewBox="0 0 34 24" aria-hidden="true"><rect width="34" height="24" fill="url(#pY)"/></svg><div><b>Needs attention</b><span>Something was missed, filed late or not yet closed out. That alone doesn't make the water unsafe.</span></div></li>
+<li><svg viewBox="0 0 34 24" aria-hidden="true"><rect width="34" height="24" fill="url(#pR)"/></svg><div><b>Problem</b><span>A safety limit was broken and not fixed, E. coli turned up, or bacteria testing stopped.</span></div></li>
+</ul>
+<p class="legnote">Dashed outlines are rough boundaries estimated by EPA. Areas with no color have no public water system on record, so homes there are probably on private wells.</p>
+</div>
+<section id="panel" tabindex="-1" aria-label="Water system records"></section>
+</div>
+</section>
+
+<section class="log wrap" aria-labelledby="s3">
+<h2 class="sec" id="s3">Latest from the records</h2>
+<p class="h">Every test result, missed deadline and fix the state has filed, newest first. Tap a name to open that system.</p>
+<div id="feed"></div>
+<button id="more" type="button">Show older records</button>
+</section>
+
+<section class="report" id="report" aria-labelledby="s5">
+<div class="wrap">
+<div class="intro">
+<h2 class="sec" id="s5">Spot a mistake?</h2>
+<p>If something here looks wrong or out of date, tell me and I'll check it against the state's records. Questions are welcome too.</p>
+<p>Want to see how the water is somewhere else? <button class="linkbtn" type="button" id="suggest">Send me your suggestion</button>. I'm happy to take a look for you.</p>
+<p class="small">I only use your email to write back to you. It isn't shown on this site or shared.</p>
+</div>
+<form id="rform" novalidate>
+<label for="f-system">What's this about?
+<select id="f-system" name="system"></select>
+</label>
+<label for="f-msg"><span class="ml">What did you notice?</span>
+<textarea id="f-msg" name="message" required placeholder="For example: this says the town missed a test in July, but they sent a letter saying it was done."></textarea>
+</label>
+<div class="two">
+<label for="f-name">Your name <span>Optional</span>
+<input id="f-name" name="name" type="text" autocomplete="name">
+</label>
+<label for="f-email">Your email <span>Optional, only if you'd like a reply</span>
+<input id="f-email" name="email" type="email" autocomplete="email" inputmode="email">
+</label>
+</div>
+<div class="hp" aria-hidden="true"><label for="f-bot">Leave this empty<input id="f-bot" name="botcheck" type="checkbox" tabindex="-1"></label></div>
+<div class="send"><button class="primary" id="f-send" type="submit">Send note</button><p id="formmsg" role="status" aria-live="polite"></p></div>
+</form>
+</div>
+</section>
+</main>
+
+<footer>
+<div class="wrap">
+<div>
+<p class="disc"><strong>An independent site, not a government agency.</strong> Logan County Water is run by one Logan County resident. It isn't operated, funded or endorsed by Oklahoma DEQ, the State of Oklahoma, EPA, Logan County or any water system, and it can't answer for any of them.</p>
+<p><strong>Worried about your water?</strong> Call your water system first. The number is on your bill. For official answers, contact the state agency that oversees drinking water, the Oklahoma Department of Environmental Quality, at <span class="nw">405-702-8100</span> or drinkingwater@deq.ok.gov. If you get a boil order or any other notice, follow it, even if it isn't on this site yet.</p>
+<p class="fine">Records come from Oklahoma DEQ's <a href="https://sdwis.deq.state.ok.us/DWW/">Drinking Water Watch</a> and EPA's Safe Drinking Water database and are refreshed every week. Service areas are from EPA. Map backgrounds are from the U.S. Geological Survey and OpenStreetMap. The 1910 panorama of Guthrie (Haines Photo Co.) and the 1996 photos by John Margolies come from the Library of Congress, which has no known restrictions on their use.</p>
+</div>
+</div>
+<div class="strip">
+<figure><picture><source type="image/webp" srcset="img/guthrie-gray-brothers.webp"><img src="img/guthrie-gray-brothers.jpg" width="1200" height="804" loading="lazy" alt="The red brick Gray Brothers Building with its corner turret in Guthrie"></picture><figcaption>Gray Brothers Building</figcaption></figure>
+<figure><picture><source type="image/webp" srcset="img/guthrie-victor.webp"><img src="img/guthrie-victor.jpg" width="900" height="1311" loading="lazy" alt="The Victor Building in Guthrie, with its bay windows and flag"></picture><figcaption>Victor Building</figcaption></figure>
+<figure><picture><source type="image/webp" srcset="img/guthrie-gaffney-beadles.webp"><img src="img/guthrie-gaffney-beadles.jpg" width="1200" height="801" loading="lazy" alt="The Gaffney and Beadles Buildings along Oklahoma Avenue in Guthrie"></picture><figcaption>Gaffney and Beadles Buildings</figcaption></figure>
+</div>
+</footer>
+
+<noscript><p class="wrap">This page needs JavaScript to show the map and records. The same records are at sdwis.deq.state.ok.us/DWW.</p></noscript>
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet-gesture-handling.min.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const W = window.WATER || {systems: [], feed: [], geo: {county: [], countyBox: [35.72, -97.68, 36.16, -97.14]}};
+const S = W.systems, G = W.geo;
+const byId = Object.fromEntries(S.map(s => [s.id, s]));
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+const big = () => root.classList.contains('big');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const WORD = {green: 'Looks good', yellow: 'Needs attention', red: 'Problem'};
+const ICON = {
+  green: '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.2" fill="#23854f"/><path d="M5.6 10.3l2.9 2.9 5.9-6.2" stroke="#fff" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  yellow: '<svg viewBox="0 0 20 20"><path d="M10 1.4 19.3 17.8H.7z" fill="#e2a400" stroke="#e2a400" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 7.2v4.9" stroke="#1d1500" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="15" r="1.25" fill="#1d1500"/></svg>',
+  red: '<svg viewBox="0 0 20 20"><path d="M6.3.8h7.4l5.5 5.5v7.4l-5.5 5.5H6.3L.8 13.7V6.3z" fill="#c62a20"/><path d="M6.8 6.8l6.4 6.4M13.2 6.8l-6.4 6.4" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg>'
+};
+const ico = st => `<span class="ico" aria-hidden="true">${ICON[st]}</span>`;
+const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const AP = ['Jan.', 'Feb.', 'March', 'April', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const parts = iso => iso.split('-').map(Number);
+const day = iso => { const [y, m, d] = parts(iso); return `${AP[m - 1]} ${d}, ${y}`; };
+const monLabel = iso => { const [y, m] = parts(iso); return `${AP[m - 1]} ${y}`; };
+const days = list => {
+  if (list.length === 1) return day(list[0]);
+  const [y1, m1, d1] = parts(list[0]), [y2, m2, d2] = parts(list.at(-1));
+  if (y1 === y2 && m1 === m2) return list.length === 2 ? `${AP[m1 - 1]} ${d1} and ${d2}, ${y1}` : `${AP[m1 - 1]} ${d1} to ${d2}, ${y1}`;
+  return `${day(list[0])} to ${day(list.at(-1))}`;
+};
+const num = n => Number(n || 0).toLocaleString('en-US');
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const count = n => n < 10 ? WORDS[n] : num(n);
+const tel = h => h.replace(/\b(\d{3})-(\d{3})-(\d{4})\b/g, '<a class="nw" href="tel:+1$1$2$3">$1-$2-$3</a>');
+const link = (href, text) => href ? `<a href="${esc(href)}" rel="noopener">${esc(text)}</a>` : '';
+const short = s => s.name.replace('Logan County Rural Water District ', 'Rural Water ').replace(/^(City|Town) of /, '').replace(' Public Works Authority', '');
+const bname = s => s.name.replace('Logan County Rural Water District', 'Rural Water District');
+const order = {red: 0, yellow: 1, green: 2};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const smooth = () => reduce.matches ? 'auto' : 'smooth';
+const today = new Date(); today.setHours(12, 0, 0, 0);
+const dayDiff = iso => Math.round((today - new Date(iso + 'T12:00:00')) / 864e5);
+const ago = iso => { const d = dayDiff(iso); if (d <= 0) return 'today'; if (d === 1) return 'yesterday'; if (d < 45) return `${d} days ago`; const m = Math.round(d / 30.44); return m < 24 ? `${m} months ago` : `${Math.floor(d / 365.25)} years ago`; };
+const openCount = s => s.items.filter(i => !i.fixed).length;
+const winLabel = W.windowStart ? monLabel(W.windowStart) : 'the last two years';
+const bactLabel = W.bactStart ? monLabel(W.bactStart) : winLabel;
+
+/* panorama: on narrow screens it scrolls sideways, so start in the middle */
+{ const pn = $('pano'); const mid = () => { if (pn.scrollWidth > pn.clientWidth) pn.scrollLeft = (pn.scrollWidth - pn.clientWidth) / 2; };
+  const im = pn.querySelector('img'); if (im.complete) mid(); else im.addEventListener('load', mid, {once: true}); }
+
+/* headline: scale it to fill the width of the page, one line when there's room, two when there isn't */
+const h1 = $('h1'), fitBox = h1.querySelector('.fit');
+let h1w = 0;
+function fitHead(force) {
+  const box = h1.clientWidth; if (!box || (!force && box === h1w)) return; h1w = box;
+  h1.style.fontSize = '100px'; h1.classList.remove('two');
+  let fs = 100 * box / fitBox.getBoundingClientRect().width;
+  if (fs < (big() ? 40 : 56)) { h1.classList.add('two'); fs = 100 * box / fitBox.getBoundingClientRect().width; }
+  h1.style.fontSize = Math.max(28, Math.floor(fs * 10) / 10 - 0.3) + 'px';
+}
+fitHead(true);
+if (document.fonts) document.fonts.ready.then(() => fitHead(true));
+if (window.ResizeObserver) new ResizeObserver(() => fitHead()).observe(h1); else addEventListener('resize', () => fitHead());
+
+/* vision switch */
+const vis = $('vis');
+let map = null;
+function setBig(on) {
+  root.classList.toggle('big', on);
+  vis.setAttribute('aria-pressed', on ? 'true' : 'false');
+  try { localStorage.setItem('lcw-big', on ? '1' : '0'); } catch (e) {}
+  if (map) setTimeout(() => { map.invalidateSize(); declutter(); }, 60);
+  if (document.fonts) document.fonts.load(`700 100px ${on ? '"Atkinson Hyperlegible"' : '"Barlow Condensed"'}`).then(() => fitHead(true)); else fitHead(true);
+  setTimeout(() => { const pn = $('pano'); if (pn.scrollWidth > pn.clientWidth) pn.scrollLeft = (pn.scrollWidth - pn.clientWidth) / 2; }, 60);
+}
+vis.addEventListener('click', () => setBig(!big()));
+
+/* the answer up top */
+const counts = {green: 0, yellow: 0, red: 0};
+S.forEach(s => counts[s.status]++);
+const people = S.reduce((a, s) => a + (s.pop || 0), 0);
+const tests = S.reduce((a, s) => a + s.bact.samples, 0);
+const found = S.reduce((a, s) => a + s.bact.monthly.reduce((b, m) => b + m[2], 0), 0);
+const TALLY = {green: n => n === 1 ? 'looks good' : 'look good', yellow: n => n === 1 ? 'needs attention' : 'need attention', red: n => n === 1 ? 'has a problem' : 'have a problem'};
+$('lt').textContent = `The county's ${S.length} public water systems:`;
+$('ledger').innerHTML = ['green', 'yellow', 'red'].map(k => `<li>${ico(k)}<b>${counts[k]}</b><span class="l">${TALLY[k](counts[k])}</span></li>`).join('');
+$('support').textContent = `Together they serve about ${num(people)} people. Of ${num(tests)} bacteria tests since ${bactLabel}, ${tests ? (100 * (tests - found) / tests).toFixed(1) : 0}% came back clean.`;
+const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const longOrd = iso => { const [y, m, d] = parts(iso); return `${MONTH[m - 1]} ${ord(d)}, ${y}`; };
+let schedule = `Last update occurred on ${longOrd(W.updated)}.`;
+if (W.next) {
+  schedule += ` Next update scheduled for ${longOrd(W.next)}.`;
+  const late = new Date(W.next + 'T12:00:00'); late.setDate(late.getDate() + 2);
+  if (today > late) schedule += ' That update is running late.';
+}
+$('upd').textContent = schedule;
+
+/* map */
+const layers = {}, tips = [];
+let selected = null, frame = null, countyBounds = null;
+function fitTo(b, animate, sys) {
+  const o = sys ? {padding: [30, 30], maxZoom: 15} : {padding: [10, 10]};
+  frame = {b, o};
+  map.fitBounds(b, {...o, animate: animate && !reduce.matches});
+}
+function declutter() {
+  const kept = [];
+  tips.forEach(t => { const el = t.tip.getElement(); if (!el) return; el.style.visibility = '';
+    if (getComputedStyle(el).display === 'none') return;
+    const r = el.getBoundingClientRect();
+    if (kept.some(q => r.left < q.right + 6 && r.right > q.left - 6 && r.top < q.bottom + 2 && r.bottom > q.top - 2)) el.style.visibility = 'hidden'; else kept.push(r); });
+}
+function hl(id, on) {
+  const p = layers[id], el = p && p.getElement();
+  if (el) el.classList.toggle('hl', on);
+  document.querySelectorAll('.row').forEach(r => { if (r.dataset.id === id) r.classList.toggle('hl', on); });
+}
+if (window.L) {
+  const cb = G.countyBox;
+  map = L.map('map', {zoomControl: false, attributionControl: false, gestureHandling: true, minZoom: 8, maxZoom: 18, zoomSnap: 0.5,
+    maxBounds: [[cb[0] - 0.6, cb[1] - 0.8], [cb[2] + 0.6, cb[3] + 0.8]],
+    gestureHandlingOptions: {text: {touch: 'Use two fingers to move the map', scroll: 'Hold Ctrl and scroll to zoom the map', scrollMac: 'Hold ⌘ and scroll to zoom the map'}, duration: 1400}});
+  L.control.attribution({position: 'bottomleft', prefix: '<a href="https://leafletjs.com">Leaflet</a>'}).addTo(map);
+  const usgs = 'https://basemap.nationalmap.gov/arcgis/rest/services/';
+  const bases = {
+    topo: L.tileLayer(usgs + 'USGSTopo/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom: 16, maxZoom: 18, attribution: 'Topo map: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS</a>'}),
+    streets: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxNativeZoom: 19, maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}),
+    sat: L.tileLayer(usgs + 'USGSImageryOnly/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom: 16, maxZoom: 18, attribution: 'Imagery: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS</a>'})
+  };
+  let base = bases.topo.addTo(map), loaded = 0, failed = 0;
+  Object.values(bases).forEach(b => { b.on('tileload', () => { loaded++; $('mapnote').style.display = 'none'; }); b.on('tileerror', () => { if (++failed > 6 && !loaded) $('mapnote').style.display = 'block'; }); });
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    map.removeLayer(base); base = bases[b.dataset.base].addTo(map); base.bringToBack();
+    document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  }));
+  L.polygon(G.county, {className: 'county', interactive: false}).addTo(map);
+  [...S].filter(s => s.area).sort((a, b) => b.order - a.order).forEach(s => {
+    const p = L.polygon(s.area.rings, {className: `a ${s.status}${s.area.modeled ? ' est' : ''}`, weight: 1.5, smoothFactor: 0.5}).addTo(map);
+    p.on('click', () => pick(s.id, true));
+    p.on('mouseover', e => { hl(s.id, true); if (!big() && e.originalEvent.pointerType !== 'touch') p.bindTooltip(`<b>${esc(s.name)}</b><br>${WORD[s.status]}. About ${num(s.pop)} people.`, {className: 'hov', sticky: true}).openTooltip(e.latlng); });
+    p.on('mouseout', () => { hl(s.id, false); p.unbindTooltip(); });
+    layers[s.id] = p;
+    tips.push({s, tip: L.tooltip({permanent: true, direction: 'center', className: `lbl${s.kind === 'rural' ? '' : ' small'}`, interactive: false}).setLatLng(s.area.c).setContent(esc(short(s))).addTo(map)});
+  });
+  tips.sort((a, b) => (a.s.kind === 'rural' ? 0 : 1) - (b.s.kind === 'rural' ? 0 : 1) || b.s.pop - a.s.pop);
+  countyBounds = L.latLngBounds([cb[0], cb[1]], [cb[2], cb[3]]);
+  fitTo(countyBounds, false);
+  const zcls = () => { $('map').classList.toggle('z11', map.getZoom() >= 10.5); $('map').classList.toggle('z13', map.getZoom() >= 13); declutter(); };
+  map.on('zoomend', zcls); map.on('moveend', declutter); zcls();
+  ['pointerdown', 'wheel', 'touchstart'].forEach(ev => $('map').addEventListener(ev, () => { frame = null; }, {passive: true}));
+  $('zin').onclick = () => { frame = null; map.zoomIn(); };
+  $('zout').onclick = () => { frame = null; map.zoomOut(); };
+  $('zall').onclick = () => fitTo(countyBounds, true);
+  if (window.ResizeObserver) new ResizeObserver(() => { map.invalidateSize({animate: false}); if (frame) map.fitBounds(frame.b, {...frame.o, animate: false}); else declutter(); }).observe($('map'));
+}
+
+/* use my location */
+const inside = (la, lo, polys) => polys.some(poly => { let c = false;
+  poly.forEach(ring => { for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [yi, xi] = ring[i], [yj, xj] = ring[j];
+    if ((yi > la) !== (yj > la) && lo < (xj - xi) * (la - yi) / (yj - yi) + xi) c = !c; } });
+  return c; });
+let you = null;
+$('locate').addEventListener('click', () => {
+  const msg = $('locmsg'), btn = $('locate');
+  const say = (t, cls) => { msg.textContent = t; msg.className = cls || ''; msg.hidden = !t; };
+  if (!navigator.geolocation) return say("This browser can't share your location. Tap your area on the map or pick it from the list instead.", 'err');
+  btn.disabled = true; say('Finding your location…', 'info');
+  navigator.geolocation.getCurrentPosition(pos => {
+    btn.disabled = false;
+    const {latitude: la, longitude: lo, accuracy: acc} = pos.coords, cb = G.countyBox;
+    const rough = acc > 1500 ? ' Your device only gave a rough location, so check this against the name on your water bill.' : '';
+    if (map) { if (you) map.removeLayer(you); you = L.circleMarker([la, lo], {radius: 9, className: 'you', interactive: false}).addTo(map); }
+    const hits = S.filter(s => s.area && inside(la, lo, s.area.rings)).sort((a, b) => a.order - b.order);
+    if (hits.length) { say(''); pick(hits[0].id, true, `You're inside this system's area, based on your location.${rough}`); return; }
+    if (la < cb[0] - 0.05 || la > cb[2] + 0.05 || lo < cb[1] - 0.05 || lo > cb[3] + 0.05) return say("You're outside Logan County right now. Tap your area on the map or pick it from the list instead.", 'err');
+    if (map) { frame = null; map.setView([la, lo], 13, {animate: !reduce.matches}); }
+    say(`That spot isn't inside any public water system's area on record, so you may be on a private well. If you get a water bill, the system's name is on it.${rough}`);
+  }, err => {
+    btn.disabled = false;
+    say(err.code === 1 ? 'Location access is off for this site. Tap your area on the map or pick it from the list instead.' : "Your location didn't come through. Tap your area on the map or pick it from the list instead.", 'err');
+  }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
+});
+
+/* the list of all systems */
+const where = s => s.kind === 'private' ? `, private, near ${s.near}` : s.kind === 'rural' ? `, rural, near ${s.near}` : '';
+function row(s) {
+  const o = openCount(s), b = s.bact, late = !b.latest || dayDiff(b.latest) > 75;
+  return `<li><button class="row" type="button" data-id="${esc(s.id)}">${ico(s.status)}<span class="nm"><b>${esc(bname(s))}<span class="vh">, ${WORD[s.status].toLowerCase()}.</span></b><span class="sub">${num(s.pop)} people${esc(where(s))}</span></span><span class="ct${late ? ' late' : ''}"><span class="sl">Last bacteria test </span>${b.latest ? ago(b.latest) : 'none on record'}</span><span class="co${o ? '' : ' zero'}">${o}<span class="sl"> open issue${o === 1 ? '' : 's'}</span></span></button></li>`;
+}
+function board() {
+  const list = [...S].sort((a, b) => order[a.status] - order[b.status] || b.pop - a.pop);
+  $('panel').innerHTML = `<div class="bhead"><h2 id="ptitle" tabindex="-1">All ${S.length} water systems</h2><p>Most urgent first</p></div>
+  <div class="colh" aria-hidden="true"><span></span><span>Water system</span><span>Last bacteria test</span><span>Open issues</span></div>
+  <ul class="board">${list.map(row).join('')}</ul>
+  <p class="bnote">Open issues are anything the state hasn't closed out since ${winLabel}, plus older ones still open.</p>`;
+}
+
+/* one system */
+const KIND = {rural: 'A rural water district', private: 'A private water system', city: 'A city water system', town: 'A town water system'};
+const call = s => s.phone ? `call them at ${s.phone}` : 'give them a call';
+const ADVICE = {
+  green: s => `Nothing. If your water ever looks, smells or tastes off, ${call(s)}.`,
+  yellow: s => `Probably nothing. If you'd like to ask about it, ${call(s)}.`,
+  red: s => `If you're on this system, consider bottled water for drinking, cooking and baby formula until testing starts again. Ask the owner${s.phone ? ` (${s.phone})` : ''} or the state's Department of Environmental Quality (DEQ) at 405-702-8100 when that will be.`
+};
+function bactText(s) {
+  const b = s.bact;
+  if (!b.latest) return 'No bacteria tests on record.';
+  const last = ` The last one was ${day(b.latest)}, ${ago(b.latest)}.`;
+  if (s.status === 'red' && !b.ecoli_days.length) return `Only ${count(b.samples)} bacteria tests since ${bactLabel}, and none since ${day(b.latest)}, ${ago(b.latest)}. These are supposed to happen every month.`;
+  if (b.ecoli_days.length) return `${num(b.samples)} tests since ${bactLabel}. E. coli turned up on ${days(b.ecoli_days)}.${last}`;
+  if (b.coliform_days.length) { const n = b.coliform_days.length;
+    return `${num(b.samples)} tests since ${bactLabel}. Coliform bacteria (not E. coli) turned up on ${n > 2 ? `${count(n)} days, ` : ''}${days(b.coliform_days)}, and the follow-up tests came back clean.${last}`; }
+  return `${num(b.samples)} tests since ${bactLabel}, all clean.${last}`;
+}
+function chart(s) {
+  const m = s.bact.monthly, max = Math.max(1, ...m.map(x => x[1]));
+  const tot = m.reduce((a, x) => a + x[1], 0), pos = m.reduce((a, x) => a + x[2], 0);
+  const bars = m.map(([mo, n, p]) => { const [y, mm] = parts(mo);
+    return `<div class="${n ? '' : 'zero'}" style="--h:${n ? n / max * 100 : 2}%" title="${MONTH[mm - 1]} ${y}: ${n ? `${n} test${n === 1 ? '' : 's'}${p ? `, ${p} with bacteria` : ', all clean'}` : 'no tests'}">${p ? `<i style="--p:${p / n * 100}%"></i>` : ''}</div>`; }).join('');
+  const axis = m.map(([mo]) => { const [y, mm] = parts(mo); return `<span>${mm === 1 ? y : mm === 7 ? 'July' : ''}</span>`; }).join('');
+  return `<div class="more" role="img" aria-label="Bacteria tests by month: ${tot} tests, ${pos ? `${pos} with bacteria` : 'none with bacteria'}."><div class="bars">${bars}</div><div class="axis" aria-hidden="true">${axis}</div><div class="key" aria-hidden="true"><span><i style="background:var(--hydro)"></i>Clean</span><span><i style="background:var(--bad)"></i>Bacteria found</span><span><i style="background:var(--rule)"></i>No tests that month</span></div></div>`;
+}
+const period = r => { if (!r.begin) return ''; const a = r.begin.slice(0, 4), b = (r.end || r.begin).slice(0, 4); return a === b ? a : `${a} to ${b}`; };
+function meter(name, r, limit, unit, scale) {
+  const val = r.p90 * scale, hi = val > limit, pct = Math.min(100, val / limit * 100);
+  const shown = unit === 'ppb' ? `${val.toFixed(1)} parts per billion` : `${val.toFixed(2)} mg/L`;
+  return `<li><p><b>${name}:</b> ${shown} in home tap tests (${period(r)}). The action level is ${limit}${unit === 'mg' ? ' mg/L' : ''}.</p><div class="meter${hi ? ' hi' : ''}" role="img" aria-label="${pct.toFixed(0)} percent of the action level"><i style="width:${pct.toFixed(1)}%"></i></div></li>`;
+}
+function itemRow(i) {
+  const st = i.fixed ? 'green' : i.kind === 'quality' ? 'red' : 'yellow';
+  return `<li>${ico(st)}<div><p>${esc(i.text)}</p><p class="sub">${i.fixed ? esc(i.status) : `Flagged ${day(i.date)}`}${i.link ? link(i.link, 'State record') : ''}</p></div></li>`;
+}
+function render(s, note) {
+  const open = s.items.filter(i => !i.fixed), fixed = s.items.filter(i => i.fixed), L2 = s.links;
+  const place = s.kind === 'private' || s.kind === 'rural' ? `near ${s.near}` : `in ${s.office}`;
+  let h = `<div class="det"><button class="back" type="button" data-back>${CHEV}All water systems</button>
+  <h2 class="sysname" id="ptitle" tabindex="-1">${esc(s.name)}</h2>
+  <p class="meta">${KIND[s.kind]} ${esc(place)} serving about ${num(s.pop)} people.${s.area ? ' <button class="linkbtn onmap" type="button" data-map>See it on the map</button>' : ''}</p>
+  ${note ? `<p class="younote">${esc(note)}</p>` : ''}
+  <div class="verdict ${s.status}"><p class="vt">${ico(s.status)}${WORD[s.status]}</p><p>${tel(esc(s.head))}</p><p class="do"><b>What should I do?</b> ${tel(esc(ADVICE[s.status](s)))}</p></div>
+  <dl class="facts"><dt>Water source</dt><dd>${esc(s.source)}</dd><dt>Homes and businesses</dt><dd class="num">${num(s.homes)}</dd>${s.phone ? '' : '<dt>Phone</dt><dd>Not listed</dd>'}<dt class="more">State ID</dt><dd class="more">${esc(s.id)}</dd></dl>
+  ${s.area ? (s.area.modeled ? '<p class="nomap">The map outline for this system is a rough estimate from EPA, not an official boundary.</p>' : '') : `<p class="nomap">This one isn't on the map because EPA doesn't have a boundary for it yet. Its mailing address is in ${esc(s.office)}.</p>`}
+  <h3>Bacteria tests</h3><p class="cap">${bactText(s)}</p>${chart(s)}<p class="src">${link(L2.bacteria, "The state's bacteria results")}</p>
+  <h3>Lead and copper</h3>`;
+  const lc = [s.lc.lead ? meter('Lead', s.lc.lead, 15, 'ppb', 1000) : '<li><p><b>Lead:</b> no results on file.</p></li>', s.lc.copper ? meter('Copper', s.lc.copper, 1.3, 'mg', 1) : ''].join('');
+  const epa = [s.lc.lead, s.lc.copper].some(r => r && r.src === 'epa');
+  h += `<ul class="lc">${lc}</ul>${s.lc.lead || s.lc.copper ? '<p class="foot">Each number is the level that 9 out of 10 homes tested came in at or under.</p>' : ''}<p class="src">${link(L2.lead, "The state's lead and copper results")}${epa ? link(L2.epa, 'EPA record') : ''}</p>`;
+  h += `<h3>Open issues${open.length ? ` (${open.length})` : ''}</h3>`;
+  h += open.length ? `<ul class="iss">${open.slice(0, 5).map(itemRow).join('')}</ul>` : '<p class="none">Nothing open.</p>';
+  if (open.length > 5) h += `<details class="x"><summary>${open.length - 5} more open issues</summary><ul class="iss">${open.slice(5).map(itemRow).join('')}</ul></details>`;
+  if (fixed.length) h += `<details class="x"><summary>Resolved since ${winLabel} (${fixed.length})</summary><ul class="iss">${fixed.map(itemRow).join('')}</ul></details>`;
+  h += `<h3>More records</h3><ul class="recs"><li>${link(L2.chem, 'Other chemical tests')}</li><li>${link(L2.violations, 'All violations')}</li><li>${link(L2.ccr, 'Yearly water quality report (PDF)')}</li><li>${link(L2.record, 'Full state record')}</li><li>${link(L2.epa, 'EPA compliance report')}</li></ul>`;
+  h += `<p class="rep"><button class="linkbtn" type="button" data-report="${esc(s.id)}">Something wrong here? Let me know.</button></p></div>`;
+  $('panel').innerHTML = h;
+}
+
+function mark(id) {
+  selected = id;
+  Object.entries(layers).forEach(([k, p]) => { const el = p.getElement(); if (el) el.classList.toggle('sel', k === id); });
+  if (id && layers[id]) layers[id].bringToFront();
+}
+function scrollPanel() {
+  const p = $('panel'), r = p.getBoundingClientRect();
+  if (innerWidth <= 960 || big() || r.top < 0 || r.top > innerHeight * 0.6) p.scrollIntoView({behavior: smooth(), block: 'start'});
+}
+function pick(id, scroll, note) {
+  const s = byId[id]; if (!s) return;
+  mark(id);
+  render(s, note);
+  if (map && s.area) { const b = s.area.bbox; fitTo(L.latLngBounds([b[0], b[1]], [b[2], b[3]]), true, true); }
+  if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+  if (scroll) { scrollPanel(); $('ptitle').focus({preventScroll: true}); }
+}
+function showAll(scroll) {
+  mark(null);
+  board();
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (scroll) { scrollPanel(); $('ptitle').focus({preventScroll: true}); }
+}
+const panel = $('panel');
+panel.addEventListener('click', e => {
+  const r = e.target.closest('.row'); if (r) return pick(r.dataset.id, true);
+  if (e.target.closest('[data-back]')) return showAll(true);
+  const rep = e.target.closest('[data-report]'); if (rep) return openReport(rep.dataset.report);
+  if (e.target.closest('[data-map]')) document.querySelector('.mapbox').scrollIntoView({behavior: smooth(), block: 'center'});
+});
+panel.addEventListener('mouseover', e => { const r = e.target.closest('.row'); if (r) hl(r.dataset.id, true); });
+panel.addEventListener('mouseout', e => { const r = e.target.closest('.row'); if (r) hl(r.dataset.id, false); });
+
+/* records log */
+let shown = 10;
+function feed() {
+  let h = '', mon = '', prev = '';
+  W.feed.slice(0, shown).forEach(f => {
+    const [y, m, d] = parts(f.date), key = `${y}-${m}`, s = byId[f.id];
+    if (key !== mon) { h += `${mon ? '</ol>' : ''}<h3 class="mon">${MONTH[m - 1]} ${y}</h3><ol class="evs">`; mon = key; prev = ''; }
+    const tone = f.tone === 'ok' ? 'good' : f.tone === 'bad' ? 'bad' : 'watch';
+    const href = !f.link ? null : f.link.startsWith('http') ? f.link : s && s.links[f.link];
+    const note = f.note === 'Still open' ? '<span class="nt open">Still open</span>' : f.note ? `<span class="nt done">${esc(f.note.replace(new RegExp(`, ${y}$`), ''))}</span>` : '';
+    h += `<li class="ev ${tone}${f.date === prev ? ' same' : ''}"><span class="d">${AP[m - 1]} ${d}</span><button class="n" type="button" data-id="${esc(f.id)}">${esc(s ? bname(s) : f.id)}</button><span class="tx">${esc(f.text)}</span><span class="e"><span class="dd">${AP[m - 1]} ${d}</span>${note}${href ? `<a href="${esc(href)}" rel="noopener">State record<span class="vh">: ${esc(f.text)}</span></a>` : ''}</span></li>`;
+    prev = f.date;
+  });
+  $('feed').innerHTML = h + (mon ? '</ol>' : '');
+  $('more').hidden = shown >= W.feed.length;
+}
+feed();
+$('more').onclick = () => { shown += 15; feed(); };
+$('feed').addEventListener('click', e => { const b = e.target.closest('button.n'); if (b) pick(b.dataset.id, true); });
+
+/* report form: sends through Web3Forms so the inbox address never appears in this page */
+const FORM_KEY = '';  // paste the Web3Forms access key here
+const fsel = $('f-system');
+fsel.innerHTML = '<option value="">A general question</option>' + [...S].sort((a, b) => a.name.localeCompare(b.name)).map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('') + '<option value="suggest">Suggest another county or town</option><option value="other">Something else about the site</option>';
+const MSG = {label: 'What did you notice?', ph: $('f-msg').placeholder};
+const fitForm = () => { const sug = fsel.value === 'suggest';
+  document.querySelector('.ml').textContent = sug ? 'Which county or town, and what would you like to know?' : MSG.label;
+  $('f-msg').placeholder = sug ? 'For example: Kingfisher County. My parents are on a rural water district there.' : MSG.ph; };
+fsel.addEventListener('change', fitForm);
+$('suggest').addEventListener('click', () => openReport('suggest'));
+function openReport(id) {
+  fsel.value = id || ''; fitForm();
+  $('report').scrollIntoView({behavior: smooth(), block: 'start'});
+  setTimeout(() => $('f-msg').focus({preventScroll: true}), reduce.matches ? 0 : 450);
+}
+$('rform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('formmsg'), btn = $('f-send');
+  const text = $('f-msg').value.trim(), email = $('f-email').value.trim();
+  msg.className = '';
+  if (!text) { msg.className = 'err'; msg.textContent = 'Write what you noticed, then send.'; $('f-msg').focus(); return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.className = 'err'; msg.textContent = "That email address is missing something. Check it, or leave it blank."; $('f-email').focus(); return; }
+  if ($('f-bot').checked) return;
+  if (!FORM_KEY) { msg.className = 'err'; msg.textContent = "This form isn't connected yet. Try again later."; return; }
+  const sysName = byId[fsel.value] ? byId[fsel.value].name : fsel.value === 'suggest' ? 'another place to cover' : fsel.value === 'other' ? 'the site in general' : 'nothing specific';
+  btn.disabled = true; msg.textContent = 'Sending…';
+  try {
+    const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+      body: JSON.stringify({access_key: FORM_KEY, subject: `Logan County Water: note about ${sysName}`, from_name: 'logancountywater.com',
+        'Water system': sysName, 'State ID': fsel.value, Message: text, name: $('f-name').value.trim() || 'Not given', email: email || undefined, replyto: email || undefined, botcheck: false, Page: location.href})});
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok || out.success === false) throw new Error(out.message || r.status);
+    msg.className = 'ok'; msg.textContent = 'Note sent. Thank you.';
+    $('rform').reset(); fsel.value = ''; fitForm();
+  } catch (err) {
+    msg.className = 'err'; msg.textContent = "The note didn't send. Check your connection and try again in a few minutes.";
+  } finally { btn.disabled = false; }
+});
+
+setBig(big());
+const route = () => { const id = location.hash.slice(1); if (byId[id]) pick(id, false); else showAll(false); };
+addEventListener('hashchange', route);
+route();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
