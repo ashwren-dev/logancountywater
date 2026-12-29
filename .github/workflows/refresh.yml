@@ -2,8 +2,9 @@ name: Weekly data refresh
 
 # Every Wednesday at 5 a.m. Central (11:00 UTC). The build only runs when the
 # "next update" date posted on the site has arrived, so the schedule people
-# see on the page is the one that happens. When new data is committed,
-# Cloudflare Pages sees the push and republishes the site on its own.
+# see on the page is the one that happens. New data is committed here, and,
+# once the two Cloudflare secrets are added (see README), published straight
+# to the Cloudflare Pages project.
 on:
   schedule:
     - cron: '0 11 * * 3'
@@ -24,6 +25,8 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,3 +50,10 @@ jobs:
           git add site/data.js
           git commit -m "Weekly data refresh $(TZ=America/Chicago date +%F)" || echo "No changes"
           git push
+      - name: Publish to Cloudflare Pages
+        if: (steps.due.outputs.due == 'true' || inputs.force) && env.CF_TOKEN != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=logancountywater --branch=main

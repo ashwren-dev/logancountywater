@@ -25,25 +25,25 @@ The "Spot a mistake?" form sends through Web3Forms, so the inbox address never a
 
 Until a key is in place, the form tells visitors it isn't working yet instead of failing silently.
 
-## 2. Put it online (Cloudflare Pages)
+## 2. Put it online (Cloudflare Pages, upload)
 
-The code lives in a private GitHub repository. GitHub Actions does the weekly data refresh and commits the new `site/data.js`; Cloudflare Pages sees each push and republishes the site.
-
-1. In the Cloudflare dashboard: **Workers & Pages → Create → Pages → Connect to Git.**
-2. Let Cloudflare see the `logancountywater` repository, then pick it.
-3. Build settings:
-   - Production branch: `main`
-   - Framework preset: `None`
-   - Build command: `exit 0`
-   - Build output directory: `site`
-4. **Save and Deploy.** The site goes live at a `*.pages.dev` address.
-5. In the new Pages project: **Custom domains → Set up a custom domain →** `logancountywater.com`. The domain is already on Cloudflare, so it adds the DNS record itself. Add `www.logancountywater.com` the same way if you want it.
+1. Make the upload file: zip the **contents** of `site/` so `index.html` sits at the top of the zip, not inside a folder.
+2. In the Cloudflare dashboard: **Workers & Pages → Create → Pages → Upload assets** (some screens say "Use direct upload" or "Drag and drop your files").
+3. Project name: `logancountywater`. Drop in the zip, then **Deploy site**.
+4. In the project: **Custom domains → Set up a custom domain →** `logancountywater.com` **→ Activate domain**. The domain is on Cloudflare, so the DNS record is added for you. Add `www.logancountywater.com` the same way if you like.
 
 ## 3. The weekly refresh
 
-Every Wednesday at 5 a.m. Central, the GitHub workflow checks the "next update" date on the site. When it has arrived, it downloads fresh records, rebuilds `site/data.js` and commits it, and Cloudflare republishes. If a run fails, the site keeps the last good data, GitHub emails the repository owner, and two days after a missed date the page adds "That update is running late."
+Every Wednesday at 5 a.m. Central, the GitHub workflow checks the "next update" date on the site. When it has arrived, it downloads fresh records, rebuilds `site/data.js` and commits it here.
 
-To refresh right away: in GitHub, **Actions → Weekly data refresh → Run workflow**, and tick **Refresh now**.
+To have it publish to Cloudflare by itself, add two secrets in GitHub (**Settings → Secrets and variables → Actions → New repository secret**):
+
+- `CLOUDFLARE_ACCOUNT_ID`: on the Cloudflare dashboard, from the account menu choose **Copy account ID**.
+- `CLOUDFLARE_API_TOKEN`: in Cloudflare, **My Profile → API Tokens → Create Token → Custom token**, with the permission **Account → Cloudflare Pages → Edit**.
+
+Without them, the data still updates here every week, but the live site only changes when a new zip is uploaded. Two days after a missed date, the page adds "That update is running late."
+
+If a run fails, the site keeps the last good data and GitHub emails the repository owner. To refresh right away: **Actions → Weekly data refresh → Run workflow**, and tick **Refresh now**.
 
 ## Running it on your own server instead
 
