@@ -786,7 +786,7 @@ $('more').onclick = () => { shown += 15; feed(); };
 $('feed').addEventListener('click', e => { const b = e.target.closest('button.n'); if (b) pick(b.dataset.id, true); });
 
 /* report form: sends through Web3Forms so the inbox address never appears in this page */
-const FORM_KEY = '';  // paste the Web3Forms access key here
+const FORM_KEY = '14969236-ae25-420d-ba9a-efcc8d1b5ea8';  // paste the Web3Forms access key here
 const fsel = $('f-system');
 fsel.innerHTML = '<option value="">A general question</option>' + [...S].sort((a, b) => a.name.localeCompare(b.name)).map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('') + '<option value="suggest">Suggest another county or town</option><option value="other">Something else about the site</option>';
 const MSG = {label: 'What did you notice?', ph: $('f-msg').placeholder};
